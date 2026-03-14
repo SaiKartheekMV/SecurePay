@@ -53,6 +53,12 @@ class TransactionResponse(BaseModel):
     merchant: Optional[str]
     location: Optional[str]
 
+    # ⭐ ADD THESE (needed for Balance Context UI)
+    balance_before: float
+    balance_after: float
+    dest_balance_before: float
+    dest_balance_after: float
+
     risk_score: float
     risk_tier: str
 
@@ -68,7 +74,6 @@ class TransactionResponse(BaseModel):
     sub_scores: Dict[str, float]
 
     status: str
-
     hour: int
 
     transaction_time: datetime

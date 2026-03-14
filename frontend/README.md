@@ -1,53 +1,52 @@
-# SecurePay Frontend
+# BlockShield AI Frontend
 
-This is the frontend of the SecurePay fraud detection system. It is a [Next.js](https://nextjs.org) (App Router) application built with Tailwind CSS and integrates with the backend and AI engine to provide real-time transaction monitoring.
+This frontend is a Next.js App Router application for the live fraud detection system. It connects to the real backend on port `8000`, which in turn calls the AI engine on port `8001`.
 
 ## Features
 
-- **Dashboard** – overview statistics, fraud trends, risk tier distribution, top risk factors and recent alerts
-- **Transactions** – list, pagination, detail views and form to submit new transactions (scored by the AI engine)
-- **Alerts** – live polling of suspicious activity with acknowledgement actions
-- **Real-time operation** – no dummy data; the UI talks to the actual backend API
-- **Charts** – visualizations powered by `recharts`
-- **Data fetching** – caching & polling using `swr`
+- Live dashboard backed by `/analytics/dashboard`
+- Real transaction submission to `/transactions/`
+- Alerts queue with acknowledgement support
+- Transaction list and detail views
+- Charts powered by `recharts`
+- Polling via `swr`
 
+## Setup
 
-## Setup & Run
-
-1. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_API_URL` to the backend API URL (e.g. `http://localhost:8000`).
-2. Install dependencies:
+1. Copy `.env.local.example` to `.env.local`
+2. Keep this value unless your backend is on a different host:
+   `NEXT_PUBLIC_API_URL=http://127.0.0.1:8000`
+3. Install dependencies:
    ```bash
    npm install
    ```
-3. Start the development server:
+4. Start the backend:
    ```bash
+   cd backend
+   .\venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+   ```
+5. Start the AI engine:
+   ```bash
+   cd ai-engine
+   .\venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8001
+   ```
+6. Start the frontend:
+   ```bash
+   cd frontend
    npm run dev
    ```
-4. Ensure the backend (`backend/app/main.py`) and AI engine (`ai-engine/main.py`) are running.
-   Example commands:
-   ```bash
-   uvicorn backend.app.main:app --reload --port 8000
-   uvicorn ai-engine.main:app --reload --port 9000
-   ```
-5. Visit [http://localhost:3000](http://localhost:3000) to use the application.
+7. Open `http://localhost:3000`
 
+## Connection Checklist
 
-## Environment
+If the frontend cannot reach the backend, verify:
 
-- `NEXT_PUBLIC_API_URL` – base URL of the backend service
+1. The backend is running on `127.0.0.1:8000`
+2. The AI engine is running on `127.0.0.1:8001`
+3. `.env.local` contains the correct `NEXT_PUBLIC_API_URL`
+4. The backend `.env` includes `http://localhost:3000` or `http://127.0.0.1:3000` in `ALLOWED_ORIGINS`
 
+## Notes
 
-## Development Notes
-
-The frontend automatically polls `/alerts` every 5 seconds to surface new suspicious transaction warnings. All user actions (creating transactions, acknowledging alerts) perform real HTTP requests against the backend; there is no simulation.
-
-Customize styles in `tailwind.config.js` or modify/add components under `app/components`.
-
-
-## Deploy
-
-You can build and deploy the frontend using your preferred provider (Vercel, Netlify, etc.). The `build` and `start` scripts are available in `package.json`.
-
-
-Happy coding!
-
+- The frontend uses real API calls only; there is no dummy data path.
+- Alerts and dashboard data are refreshed on polling intervals from the frontend config.

@@ -1,8 +1,18 @@
-import axios from 'axios';
+import axios from "axios";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+import { APP_CONFIG } from "../config";
+import type {
+  AlertRecord,
+  AnalyticsDashboard,
+  HealthResponse,
+  TransactionListResponse,
+  TransactionResponse,
+} from "../types";
 
-const api = axios.create({ baseURL: API_BASE });
+const api = axios.create({
+  baseURL: APP_CONFIG.API_BASE_URL,
+  timeout: APP_CONFIG.API_TIMEOUT,
+});
 
 export interface TransactionCreatePayload {
   transaction_id: string;
@@ -21,43 +31,31 @@ export interface TransactionCreatePayload {
   pca_features?: Record<string, number>;
 }
 
-export function getTransactions(page = 1, pageSize = 20) {
-  return api.get('/transactions', { params: { page, page_size: pageSize } });
-}
-
-export function getTransaction(id: string) {
-  return api.get(`/transactions/${id}`);
-}
-
-export function createTransaction(data: TransactionCreatePayload) {
-  return api.post('/transactions', data);
-}
-
-export function getAlerts() {
-  return api.get('/alerts');
-}
-
 export interface AlertStatusUpdate {
-  status: 'ACKNOWLEDGED' | 'RESOLVED' | 'DISMISSED';
+  status: "ACKNOWLEDGED" | "RESOLVED" | "DISMISSED";
   actor: string;
   resolution_notes?: string;
 }
 
-export interface AlertRecord {
-  alert_id: string;
-  transaction_id: string;
-  user_id: string;
-  severity: string;
-  risk_score: number;
-  message: string;
-  status: string;
-  created_at: string;
-}
+export const getBackendHealth = () => api.get<HealthResponse>("/health");
 
-export function updateAlertStatus(id: string, payload: AlertStatusUpdate) {
-  return api.patch(`/alerts/${id}`, payload);
-}
+export const getTransactions = (page = 1, pageSize = 20) =>
+  api.get<TransactionListResponse>("/transactions/", {
+    params: { page, page_size: pageSize },
+  });
 
-export function getDashboard() {
-  return api.get('/analytics/dashboard');
-}
+export const getTransaction = (id: string) =>
+  api.get<TransactionResponse>(`/transactions/${id}`);
+
+export const createTransaction = (data: TransactionCreatePayload) =>
+  api.post<TransactionResponse>("/transactions/", data);
+
+export const getAlerts = () => api.get<AlertRecord[]>("/alerts/");
+
+export const getAlert = (id: string) => api.get<AlertRecord>(`/alerts/${id}`);
+
+export const updateAlertStatus = (id: string, payload: AlertStatusUpdate) =>
+  api.patch<AlertRecord>(`/alerts/${id}`, payload);
+
+export const getDashboard = () =>
+  api.get<AnalyticsDashboard>("/analytics/dashboard");
